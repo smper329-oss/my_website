@@ -2,3 +2,5 @@
 .entry-label{font-size:12px!important;text-transform:uppercase;letter-spacing:.07em;font-weight:bold;color:#8b6858;margin-bottom:6px}.article code{background:#f3f3f3;border-radius:4px;padding:1px 5px}.article a{color:#b73709}
 
 .article h4{font-size:20px;color:#95401f;margin-bottom:0}.article{margin-bottom:4px}
+
+.pdf-slides{display:block;width:100%;height:min(75vh,750px);min-height:380px;border:1px solid #ddd;border-radius:10px;background:#fff}.presentation-title{font-size:clamp(27px,3.4vw,40px);margin:0 0 10px}.article{margin-top:32px}@media(max-width:700px){.pdf-slides{height:480px;min-height:360px}}
