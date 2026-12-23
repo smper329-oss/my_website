@@ -5,31 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autonomous Car — Project Code | Shay Malik</title>
 <style>
-:root { color-scheme: light; --ink:#1b2736; --muted:#596779; --accent:#2457b3; --border:#dce3ec; --bg:#f5f7fa; }
+:root { color-scheme: light; --ink:#353535; --muted:#666; --accent:#c53b0b; --border:#eadfd7; --bg:#fff; }
 * { box-sizing:border-box; }
-body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
-a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+body { margin:0; font-family:Arial,Helvetica,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+a { color:var(--accent); text-decoration:none; } a:hover { color:#d83b00; text-decoration:underline; }
 .sitebar { background:#fff; border-bottom:1px solid var(--border); }
 .sitebar-inner { max-width:1040px; margin:auto; padding:18px 26px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
-.brand { font-weight:750; font-size:1.15rem; color:var(--ink); letter-spacing:-.025em; }
+.brand { font-family:Georgia,serif; font-weight:normal; font-size:1.2rem; color:#d83b00; }
 .preview-notice { font-size:.78rem; color:var(--muted); }
 main { max-width:1040px; margin:auto; padding:44px 26px 60px; }
 .breadcrumb { font-size:.88rem; color:var(--muted); margin:0 0 16px; }
-h1 { font-size:clamp(2rem,5vw,3.3rem); letter-spacing:-.05em; line-height:1.1; margin:0 0 12px; }
+h1 { font-family:Georgia,serif; font-weight:normal; color:#d83b00; font-size:clamp(2rem,5vw,3.3rem); line-height:1.22; margin:0 0 12px; }
 .intro { color:var(--muted); max-width:780px; margin:0 0 18px; font-size:1.05rem; }
-.note { font-size:.9rem; max-width:780px; border-left:3px solid #a3b8df; padding:8px 14px; background:#eaf0fa; color:#354660; margin:18px 0 28px; }
+.note { font-size:.9rem; max-width:780px; border-left:3px solid #d83b00; padding:8px 14px; background:#fff7f2; color:#353535; margin:18px 0 28px; }
 .jump { display:flex; gap:8px 20px; flex-wrap:wrap; margin:0 0 30px; font-size:.88rem; }
 .jump a { padding:3px 0; text-decoration:underline; text-underline-offset:3px; }
 .program { background:#fff; border:1px solid var(--border); border-radius:12px; margin:13px 0; scroll-margin-top:14px; overflow:hidden; }
 .program summary { padding:21px 22px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:20px; list-style:none; }
 .program summary::-webkit-details-marker { display:none; }
-.program summary:focus-visible { outline:3px solid #8aa9ed; outline-offset:-4px; }
+.program summary:focus-visible { outline:3px solid #d83b00; outline-offset:-4px; }
 .program-heading { display:flex; flex-direction:column; gap:4px; }
-.program-title { font-size:1.15rem; font-weight:690; letter-spacing:-.015em; }
+.program-title { font-family:Georgia,serif; color:#d83b00; font-size:1.3rem; font-weight:normal; }
 .program-description { color:var(--muted); font-size:.93rem; }
 .summary-meta { display:flex; align-items:center; gap:13px; flex:none; }
-.file-type { font-size:.76rem; color:#667991; }
-.chevron { font-size:1.5rem; line-height:1; color:#65758a; transition:transform .15s ease; }
+.file-type { font-size:.76rem; color:#6b6b6b; }
+.chevron { font-size:1.5rem; line-height:1; color:#a6542c; transition:transform .15s ease; }
 .program[open] .chevron { transform:rotate(180deg); }
 .program-body { padding:0 22px 22px; }
 .evidence { color:var(--muted); font-size:.84rem; margin:0 0 13px; }
@@ -37,9 +37,9 @@ h1 { font-size:clamp(2rem,5vw,3.3rem); letter-spacing:-.05em; line-height:1.1; m
 .code-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 13px; background:#2b313d; border-bottom:1px solid #444d5a; flex-wrap:wrap; }
 .filename { color:#dce5f0; font-size:.8rem; overflow-wrap:anywhere; }
 .toolbar-actions { display:flex; gap:8px; flex-wrap:wrap; }
-button { border:1px solid #596779; background:#383f4b; color:#f9fafb; font:inherit; font-size:.76rem; border-radius:5px; padding:5px 9px; cursor:pointer; }
-button:hover { background:#4a5565; }
-button:focus-visible { outline:2px solid #b7ccff; }
+button { border:1px solid #c53b0b; background:#a9360d; color:#fff; font:inherit; font-size:.76rem; border-radius:5px; padding:5px 9px; cursor:pointer; }
+button:hover { background:#8a2a09; }
+button:focus-visible { outline:2px solid #f9bd9d; }
 pre { margin:0; padding:18px; overflow-x:auto; height:auto; max-height:none; tab-size:4; }
 pre code { font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:.86rem; line-height:1.62; }
 footer { border-top:1px solid var(--border); margin-top:40px; padding-top:18px; color:var(--muted); font-size:.85rem; }
