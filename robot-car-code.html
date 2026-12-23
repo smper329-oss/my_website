@@ -1,0 +1,2563 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Car — Project Code | Shay Malik</title>
+<style>
+:root { color-scheme: light; --ink:#1b2736; --muted:#596779; --accent:#2457b3; --border:#dce3ec; --bg:#f5f7fa; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+.sitebar { background:#fff; border-bottom:1px solid var(--border); }
+.sitebar-inner { max-width:1040px; margin:auto; padding:18px 26px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.brand { font-weight:750; font-size:1.15rem; color:var(--ink); letter-spacing:-.025em; }
+.preview-notice { font-size:.78rem; color:var(--muted); }
+main { max-width:1040px; margin:auto; padding:44px 26px 60px; }
+.breadcrumb { font-size:.88rem; color:var(--muted); margin:0 0 16px; }
+h1 { font-size:clamp(2rem,5vw,3.3rem); letter-spacing:-.05em; line-height:1.1; margin:0 0 12px; }
+.intro { color:var(--muted); max-width:780px; margin:0 0 18px; font-size:1.05rem; }
+.note { font-size:.9rem; max-width:780px; border-left:3px solid #a3b8df; padding:8px 14px; background:#eaf0fa; color:#354660; margin:18px 0 28px; }
+.jump { display:flex; gap:8px 20px; flex-wrap:wrap; margin:0 0 30px; font-size:.88rem; }
+.jump a { padding:3px 0; text-decoration:underline; text-underline-offset:3px; }
+.program { background:#fff; border:1px solid var(--border); border-radius:12px; margin:13px 0; scroll-margin-top:14px; overflow:hidden; }
+.program summary { padding:21px 22px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:20px; list-style:none; }
+.program summary::-webkit-details-marker { display:none; }
+.program summary:focus-visible { outline:3px solid #8aa9ed; outline-offset:-4px; }
+.program-heading { display:flex; flex-direction:column; gap:4px; }
+.program-title { font-size:1.15rem; font-weight:690; letter-spacing:-.015em; }
+.program-description { color:var(--muted); font-size:.93rem; }
+.summary-meta { display:flex; align-items:center; gap:13px; flex:none; }
+.file-type { font-size:.76rem; color:#667991; }
+.chevron { font-size:1.5rem; line-height:1; color:#65758a; transition:transform .15s ease; }
+.program[open] .chevron { transform:rotate(180deg); }
+.program-body { padding:0 22px 22px; }
+.evidence { color:var(--muted); font-size:.84rem; margin:0 0 13px; }
+.code-frame { border-radius:8px; overflow:hidden; border:1px solid #303748; background:#20242c; color:#fafafa; }
+.code-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 13px; background:#2b313d; border-bottom:1px solid #444d5a; flex-wrap:wrap; }
+.filename { color:#dce5f0; font-size:.8rem; overflow-wrap:anywhere; }
+.toolbar-actions { display:flex; gap:8px; flex-wrap:wrap; }
+button { border:1px solid #596779; background:#383f4b; color:#f9fafb; font:inherit; font-size:.76rem; border-radius:5px; padding:5px 9px; cursor:pointer; }
+button:hover { background:#4a5565; }
+button:focus-visible { outline:2px solid #b7ccff; }
+pre { margin:0; padding:18px; overflow-x:auto; height:auto; max-height:none; tab-size:4; }
+pre code { font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:.86rem; line-height:1.62; }
+footer { border-top:1px solid var(--border); margin-top:40px; padding-top:18px; color:var(--muted); font-size:.85rem; }
+@media(max-width:600px) { main { padding:30px 15px 40px; } .sitebar-inner { padding:15px; } .program summary { padding:16px; gap:10px; } .program-body { padding:0 13px 16px; } .file-type { display:none; } .program-title { font-size:1.05rem; } .program-description { font-size:.85rem; } pre { padding:13px; } }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #49483e }
+.highlight { background: #272822; color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #FF4689 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #66D9EF } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #A6E22E } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body>
+<header class="sitebar"><div class="sitebar-inner"><span class="brand">Shay Malik</span></div></header>
+<main>
+<p class="breadcrumb"><a href="robot-car.html">← Back to the Adeept Robot Car project</a></p>
+<h1>Autonomous Car — Project Code</h1>
+<p class="intro">A collection of the working programs from my Adeept Raspberry Pi Pico robot car project.</p>
+<p class="note">These are separate programs recovered from my saved project notes. They were previously reported as working, and their Python syntax has been checked again. They have not been retested on the physical robot. The Pico programs require MicroPython and, where imported, Adeept’s <code>pico_car</code> library.</p>
+<nav class="jump" aria-label="Jump to program"><a href="#lesson-01-blink-led">Lesson 1 — Blinking LED</a>
+<a href="#ir-move">Lesson 11 — Infrared remote control</a>
+<a href="#line-sensor-test">Diagnostic — Line sensor test (USB)</a>
+<a href="#lesson-12-avoid-obstacles">Lesson 12 — Obstacle avoidance</a>
+<a href="#lesson-13-line-tracking">Lesson 13 — Line tracking</a>
+<a href="#week-04-autonomous-agent">Week 4 — Autonomous decision-making</a>
+<a href="#week-06-voice-control">Week 6 — Voice control</a>
+<a href="#week-06-wifi-receiver">Week 6 — Wi-Fi receiver</a></nav>
+
+<details class="program" id="lesson-01-blink-led" open>
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Lesson 1 — Blinking LED</span>
+      <span class="program-description">Flashes the Pico’s onboard LED and prints whether it is on or off.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> You confirmed the board was blinking on 15 July 2026.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">lesson_01_blink_led.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Lesson 1 — Blinking LED source code"><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">machine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># Define the GPIO port of the onboard LED as a GP25 pin and set it to output mode.</span>
+<span class="n">led_onboard</span> <span class="o">=</span> <span class="n">machine</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="n">machine</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">led_onboard</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>    <span class="c1"># Output high level.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Light on..."</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>          <span class="c1"># Delay 2s.</span>
+    <span class="n">led_onboard</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># Output low level.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Light off."</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>          <span class="c1"># Delay 1s</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="ir-move" >
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Lesson 11 — Infrared remote control</span>
+      <span class="program-description">Uses the remote to drive the four-wheel car and displays the movement on the LCD.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> You confirmed that every remote button worked on 6 August 2026; this is the saved original IR program.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">ir_move.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Lesson 11 — Infrared remote control source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">pico_car</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span><span class="p">,</span><span class="n">IR</span><span class="p">,</span> <span class="n">I2cLcd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">I2C</span><span class="p">,</span> <span class="n">Pin</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">motor</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">()</span>
+<span class="n">PIN</span> <span class="o">=</span> <span class="mi">22</span><span class="p">;</span>
+<span class="n">irm</span> <span class="o">=</span> <span class="n">IR</span><span class="p">(</span><span class="n">PIN</span><span class="p">)</span>
+
+
+<span class="n">DEFAULT_I2C_ADDR</span> <span class="o">=</span> <span class="mh">0x27</span>
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span><span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">21</span><span class="p">),</span><span class="n">freq</span><span class="o">=</span><span class="mi">400000</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">I2cLcd</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span> <span class="n">DEFAULT_I2C_ADDR</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+
+<span class="n">info</span> <span class="o">=</span> <span class="s1">''</span>
+<span class="n">lcd_print</span> <span class="o">=</span> <span class="s1">''</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="c1"># Infrared reception interval time.</span>
+<span class="n">IR_delay_time</span> <span class="o">=</span> <span class="mf">0.11</span>
+<span class="n">mark</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">mark_ir</span> <span class="o">=</span> <span class="s1">''</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">IR_move</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">info</span><span class="p">,</span> <span class="n">lcd_print</span><span class="p">,</span> <span class="n">mark_ir</span><span class="p">,</span> <span class="n">mark</span>
+    
+    <span class="n">IR_re</span> <span class="o">=</span> <span class="n">irm</span><span class="o">.</span><span class="n">scan</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">IR_re</span> <span class="o">!=</span> <span class="n">mark_ir</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">IR_re</span><span class="p">)</span>
+        <span class="n">mark_ir</span> <span class="o">=</span> <span class="n">IR_re</span>
+    <span class="k">if</span><span class="p">(</span><span class="n">IR_re</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">==</span><span class="kc">False</span><span class="p">):</span>
+        <span class="c1">#print("_____________")</span>
+        <span class="n">mark</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">if</span><span class="p">(</span><span class="n">IR_re</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">==</span><span class="kc">True</span> <span class="ow">and</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">!=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="c1"># remove the first possibly wrong command.</span>
+        <span class="c1"># 删除第一个可能错误的指令</span>
+        <span class="k">if</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">mark</span><span class="o">!=</span> <span class="o">-</span><span class="mi">999</span><span class="p">:</span>
+            <span class="n">mark</span> <span class="o">=</span> <span class="o">-</span><span class="mi">999</span>
+            
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"up"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Forward"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"down"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"backward"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Backward"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"left"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Left"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"right"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Right"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"1"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"left_forward"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Left Forward"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"3"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"right_forward"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Right Forward"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"7"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"left_backward"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Left Backward"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"9"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"right_backward"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Right Backward"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"4"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"turn_left"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Turn Left"</span>
+        <span class="k">elif</span> <span class="n">IR_re</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"6"</span><span class="p">:</span>
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"turn_right"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Turn Right"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">pass</span>
+        
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">info</span> <span class="o">!=</span> <span class="n">lcd_print</span><span class="p">:</span>
+        <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="n">lcd_print</span><span class="p">)</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">lcd_print</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span><span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">IR_move</span><span class="p">()</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">IR_delay_time</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="line-sensor-test" >
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Diagnostic — Line sensor test (USB)</span>
+      <span class="program-description">Prints the left, middle and right line sensor readings in Thonny.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> Your saved code collection labels this as working while plugged in. It is a sensor test, not autonomous driving.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">line_sensor_test.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Diagnostic — Line sensor test (USB) source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">pico_car</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line_tracking</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">line_tracking</span> <span class="o">=</span> <span class="n">Line_tracking</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Line tracker test started"</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">line_tracking</span><span class="o">.</span><span class="n">get_ir_value</span><span class="p">()</span>
+
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Left: </span><span class="si">{}</span><span class="s2">  Middle: </span><span class="si">{}</span><span class="s2">  Right: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                <span class="n">values</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Test stopped"</span><span class="p">)</span>
+
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"LINE TRACKER ERROR:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="lesson-12-avoid-obstacles" >
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Lesson 12 — Obstacle avoidance</span>
+      <span class="program-description">Uses the ultrasonic sensor and servo to detect and avoid obstacles.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> Your saved notes explicitly mark this version as working, and you confirmed saving the working Lesson 12 on 17 August 2026.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">lesson_12_avoid_obstacles.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Lesson 12 — Obstacle avoidance source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">pico_car</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span><span class="p">,</span> <span class="n">Ultrasonic</span><span class="p">,</span> <span class="n">Servo</span><span class="p">,</span> <span class="n">I2cLcd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">I2C</span><span class="p">,</span> <span class="n">Pin</span>
+<span class="c1">#from pico_i2c_lcd import I2cLcd</span>
+
+<span class="n">servo</span> <span class="o">=</span> <span class="n">Servo</span><span class="p">()</span>
+<span class="n">motor</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">()</span>
+<span class="n">ultra</span> <span class="o">=</span> <span class="n">Ultrasonic</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">DEFAULT_I2C_ADDR</span> <span class="o">=</span> <span class="mh">0x27</span>
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span><span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">21</span><span class="p">),</span><span class="n">freq</span><span class="o">=</span><span class="mi">400000</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">I2cLcd</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span> <span class="n">DEFAULT_I2C_ADDR</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+
+<span class="n">Ultra_Max_Angle</span> <span class="o">=</span> <span class="mi">90</span>
+<span class="n">Ultra_Min_Angle</span> <span class="o">=</span> <span class="o">-</span><span class="mi">90</span>
+<span class="n">Angle_Step</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">ultra_angle</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">ultra_step</span> <span class="o">=</span> <span class="o">-</span><span class="n">Angle_Step</span>
+<span class="n">scan_data</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">info</span> <span class="o">=</span> <span class="s2">""</span>
+
+<span class="n">speed_high</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="n">speed_low</span> <span class="o">=</span> <span class="mi">30</span>
+
+<span class="c1"># Separate turning speeds</span>
+<span class="n">left_speed</span> <span class="o">=</span> <span class="mi">45</span>
+<span class="n">right_speed</span> <span class="o">=</span> <span class="mi">45</span>
+
+<span class="c1"># Get distance in a certain direction.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_ultra_distance</span><span class="p">(</span><span class="n">angle</span><span class="p">):</span>
+    <span class="n">servo</span><span class="o">.</span><span class="n">set_angle</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="n">angle</span><span class="p">)</span> <span class="c1"># set pin7 servo angle.</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">ultra</span><span class="o">.</span><span class="n">get_distance</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">distance</span>
+
+
+<span class="c1"># Get the ultrasonic detection distance of the corresponding angle.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_distance_angle</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">ultra_angle</span><span class="p">,</span> <span class="n">ultra_step</span>
+    <span class="n">ultra_angle</span> <span class="o">+=</span> <span class="n">ultra_step</span>
+    <span class="k">if</span> <span class="n">ultra_angle</span> <span class="o">&gt;=</span> <span class="n">Ultra_Max_Angle</span><span class="p">:</span>
+        <span class="n">ultra_angle</span> <span class="o">=</span> <span class="n">Ultra_Max_Angle</span>
+        <span class="n">ultra_step</span> <span class="o">=</span> <span class="o">-</span> <span class="n">Angle_Step</span>
+    <span class="k">elif</span> <span class="n">ultra_angle</span> <span class="o">&lt;=</span> <span class="n">Ultra_Min_Angle</span><span class="p">:</span>
+        <span class="n">ultra_angle</span> <span class="o">=</span> <span class="n">Ultra_Min_Angle</span>
+        <span class="n">ultra_step</span> <span class="o">=</span> <span class="n">Angle_Step</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">get_ultra_distance</span><span class="p">(</span><span class="n">ultra_angle</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">ultra_angle</span><span class="p">,</span> <span class="n">distance</span><span class="p">]</span>
+
+
+<span class="c1"># Set the ultrasonic scan angle range.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_detection_range</span><span class="p">(</span><span class="n">angle</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">Ultra_Max_Angle</span><span class="p">,</span> <span class="n">Ultra_Min_Angle</span>
+    <span class="n">Ultra_Max_Angle</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">angle</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">Ultra_Min_Angle</span> <span class="o">=</span> <span class="o">-</span><span class="n">Ultra_Max_Angle</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">avoid_obstacles</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">scan_data</span><span class="p">,</span> <span class="n">info</span>
+
+    <span class="n">angle</span><span class="p">,</span> <span class="n">distance</span> <span class="o">=</span> <span class="n">get_distance_angle</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">distance</span> <span class="o">&gt;=</span> <span class="mi">50</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">,</span> <span class="n">speed_high</span><span class="p">)</span>
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"forward_high"</span>
+
+    <span class="k">elif</span> <span class="n">distance</span> <span class="o">&gt;=</span> <span class="mi">25</span> <span class="ow">and</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">50</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">,</span> <span class="n">speed_low</span><span class="p">)</span>
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"forward_low"</span>
+
+    <span class="k">elif</span> <span class="n">distance</span> <span class="o">&gt;=</span> <span class="mi">10</span> <span class="ow">and</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">25</span><span class="p">:</span>
+
+        <span class="k">if</span> <span class="n">angle</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">left_speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"left"</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+        <span class="k">elif</span> <span class="n">angle</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mi">10</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="n">right_speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"right"</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">left_speed</span><span class="p">)</span>
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"left"</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"backward"</span><span class="p">,</span> <span class="n">speed_low</span><span class="p">)</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"backward"</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">info</span> <span class="o">!=</span> <span class="n">lcd_print</span><span class="p">:</span>
+
+        <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+        <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="s2">"Avoid Obstacles"</span><span class="p">)</span>
+        <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="n">lcd_print</span><span class="p">)</span>
+
+        <span class="c1"># After avoiding obstacles, the car stop for 1.5s.</span>
+        <span class="k">if</span> <span class="n">lcd_print</span> <span class="o">!=</span> <span class="s2">"forward_high"</span> <span class="ow">and</span> <span class="n">lcd_print</span> <span class="o">!=</span> <span class="s2">"forward_low"</span><span class="p">:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+
+        <span class="n">info</span> <span class="o">=</span> <span class="n">lcd_print</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test</span><span class="p">():</span>
+
+    <span class="n">set_detection_range</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+
+    <span class="n">avoid_obstacles</span><span class="p">()</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+
+    <span class="k">try</span><span class="p">:</span>
+
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+            <span class="n">test</span><span class="p">()</span>
+
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+        <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="lesson-13-line-tracking" >
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Lesson 13 — Line tracking</span>
+      <span class="program-description">Uses the three line sensors and different inner and outer wheel speeds to follow a line through curves.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> You labelled this version as the code that finished Lesson 13 and confirmed saving the working line-tracking program on 17 August 2026.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">lesson_13_line_tracking.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Lesson 13 — Line tracking source code"><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">I2C</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pico_car</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span><span class="p">,</span> <span class="n">I2cLcd</span><span class="p">,</span> <span class="n">Line_tracking</span>
+
+
+<span class="c1"># ---------------- HARDWARE ----------------</span>
+
+<span class="n">motor</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">()</span>
+<span class="n">line_tracking</span> <span class="o">=</span> <span class="n">Line_tracking</span><span class="p">()</span>
+
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span>
+    <span class="mi">0</span><span class="p">,</span>
+    <span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
+    <span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">21</span><span class="p">),</span>
+    <span class="n">freq</span><span class="o">=</span><span class="mi">400000</span>
+<span class="p">)</span>
+
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">I2cLcd</span><span class="p">(</span>
+    <span class="n">i2c</span><span class="p">,</span>
+    <span class="mh">0x27</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">,</span>
+    <span class="mi">16</span>
+<span class="p">)</span>
+
+
+<span class="c1"># ---------------- S ----------------</span>
+
+<span class="n">FORWARD_SPEED</span> <span class="o">=</span> <span class="mi">23</span>
+
+<span class="c1"># Normal turning speeds</span>
+<span class="n">SOFT_OUTER_SPEED</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="n">SOFT_INNER_SPEED</span> <span class="o">=</span> <span class="mi">18</span>
+
+<span class="n">HARD_OUTER_SPEED</span> <span class="o">=</span> <span class="mi">25</span>
+<span class="n">HARD_INNER_SPEED</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="c1"># Searching speeds ONLY</span>
+<span class="n">SEARCH_OUTER_SPEED</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="n">SEARCH_INNER_SPEED</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="n">last_display</span> <span class="o">=</span> <span class="s2">""</span>
+
+
+<span class="c1"># ---------------- MOTOR FUNCTIONS ----------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stop_all</span><span class="p">():</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">():</span>
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ---------------- LEFT CURVE ----------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">left_forward</span><span class="p">(</span>
+    <span class="n">outer_speed</span><span class="p">,</span>
+    <span class="n">inner_speed</span>
+<span class="p">):</span>
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="c1"># LEFT SIDE = slower</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+    <span class="c1"># RIGHT SIDE = faster</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ---------------- RIGHT CURVE ----------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">right_forward</span><span class="p">(</span>
+    <span class="n">outer_speed</span><span class="p">,</span>
+    <span class="n">inner_speed</span>
+<span class="p">):</span>
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="c1"># LEFT SIDE = faster</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+    <span class="c1"># RIGHT SIDE = slower</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ---------------- SENSOR FILTER ----------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_sensors</span><span class="p">():</span>
+
+    <span class="n">readings</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+
+        <span class="n">reading</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">line_tracking</span><span class="o">.</span><span class="n">get_ir_value</span><span class="p">()</span>
+        <span class="p">)</span>
+
+        <span class="n">readings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reading</span><span class="p">)</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+
+    <span class="n">best_reading</span> <span class="o">=</span> <span class="n">readings</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">best_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">reading</span> <span class="ow">in</span> <span class="n">readings</span><span class="p">:</span>
+
+        <span class="n">count</span> <span class="o">=</span> <span class="n">readings</span><span class="o">.</span><span class="n">count</span><span class="p">(</span>
+            <span class="n">reading</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="n">best_count</span><span class="p">:</span>
+
+            <span class="n">best_count</span> <span class="o">=</span> <span class="n">count</span>
+            <span class="n">best_reading</span> <span class="o">=</span> <span class="n">reading</span>
+
+
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="n">best_reading</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ---------------- LCD ----------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_status</span><span class="p">(</span>
+    <span class="n">sensors</span><span class="p">,</span>
+    <span class="n">action</span>
+<span class="p">):</span>
+    <span class="k">global</span> <span class="n">last_display</span>
+
+    <span class="n">sensor_text</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">sensors</span>
+    <span class="p">)</span>
+
+    <span class="n">display_text</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">sensor_text</span>
+        <span class="o">+</span> <span class="n">action</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">display_text</span> <span class="o">==</span> <span class="n">last_display</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"Sensors: "</span>
+        <span class="o">+</span> <span class="n">sensor_text</span>
+    <span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="n">action</span><span class="p">[:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"Sensors:"</span><span class="p">,</span>
+        <span class="n">sensor_text</span><span class="p">,</span>
+        <span class="s2">"Action:"</span><span class="p">,</span>
+        <span class="n">action</span>
+    <span class="p">)</span>
+
+    <span class="n">last_display</span> <span class="o">=</span> <span class="n">display_text</span>
+
+
+<span class="c1"># ---------------- LINE TRACKING ----------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">line_track</span><span class="p">():</span>
+
+    <span class="n">sensors</span> <span class="o">=</span> <span class="n">read_sensors</span><span class="p">()</span>
+
+
+    <span class="c1"># ALL THREE BLACK</span>
+    <span class="k">if</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+
+        <span class="n">forward</span><span class="p">()</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"FORWARD"</span>
+
+
+    <span class="c1"># LEFT SOFT</span>
+    <span class="k">elif</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="n">left_forward</span><span class="p">(</span>
+            <span class="n">SOFT_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">SOFT_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"LEFT SOFT"</span>
+
+
+    <span class="c1"># LEFT HARD</span>
+    <span class="k">elif</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="n">left_forward</span><span class="p">(</span>
+            <span class="n">HARD_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">HARD_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"LEFT HARD"</span>
+
+
+    <span class="c1"># RIGHT SOFT</span>
+    <span class="k">elif</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+
+        <span class="n">right_forward</span><span class="p">(</span>
+            <span class="n">SOFT_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">SOFT_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"RIGHT SOFT"</span>
+
+
+    <span class="c1"># RIGHT HARD</span>
+    <span class="k">elif</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+
+        <span class="n">right_forward</span><span class="p">(</span>
+            <span class="n">HARD_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">HARD_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"RIGHT HARD"</span>
+
+
+    <span class="c1"># CENTRE ONLY</span>
+    <span class="k">elif</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="n">forward</span><span class="p">()</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"FORWARD"</span>
+
+
+    <span class="c1"># ALL WHITE - SMALL SEARCH</span>
+    <span class="k">elif</span> <span class="n">sensors</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="c1"># Tiny move left</span>
+        <span class="n">left_forward</span><span class="p">(</span>
+            <span class="n">SEARCH_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">SEARCH_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+        <span class="n">stop_all</span><span class="p">()</span>
+
+        <span class="n">sensors</span> <span class="o">=</span> <span class="n">read_sensors</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">sensors</span> <span class="o">!=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+            <span class="n">action</span> <span class="o">=</span> <span class="s2">"FOUND LEFT"</span>
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="c1"># Tiny move right</span>
+            <span class="n">right_forward</span><span class="p">(</span>
+                <span class="n">SEARCH_OUTER_SPEED</span><span class="p">,</span>
+                <span class="n">SEARCH_INNER_SPEED</span>
+            <span class="p">)</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span>
+            <span class="n">stop_all</span><span class="p">()</span>
+
+            <span class="n">sensors</span> <span class="o">=</span> <span class="n">read_sensors</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">sensors</span> <span class="o">!=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+                <span class="n">action</span> <span class="o">=</span> <span class="s2">"FOUND RIGHT"</span>
+
+            <span class="k">else</span><span class="p">:</span>
+
+                <span class="c1"># Return roughly to starting position</span>
+                <span class="n">left_forward</span><span class="p">(</span>
+                    <span class="n">SEARCH_OUTER_SPEED</span><span class="p">,</span>
+                    <span class="n">SEARCH_INNER_SPEED</span>
+                <span class="p">)</span>
+
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+                <span class="n">stop_all</span><span class="p">()</span>
+
+                <span class="n">action</span> <span class="o">=</span> <span class="s2">"STOP"</span>
+
+
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="n">stop_all</span><span class="p">()</span>
+
+        <span class="n">action</span> <span class="o">=</span> <span class="s2">"STOP"</span>
+
+
+    <span class="n">show_status</span><span class="p">(</span>
+        <span class="n">sensors</span><span class="p">,</span>
+        <span class="n">action</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ---------------- MAIN ----------------</span>
+
+<span class="k">try</span><span class="p">:</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"LINE TRACKING"</span>
+    <span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"CURVE MODE"</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+        <span class="n">line_track</span><span class="p">()</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"Stopped"</span>
+    <span class="p">)</span>
+
+
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"ERROR"</span>
+    <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"Error:"</span><span class="p">,</span>
+        <span class="n">error</span>
+    <span class="p">)</span>
+
+    <span class="k">raise</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="week-04-autonomous-agent" >
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Week 4 — Autonomous decision-making</span>
+      <span class="program-description">Combines the line sensors, distance sensor, motors and LCD to make decisions using Observe, Decide and Act.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> Your saved collection labels this specific version as working before later modifications.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">week_04_autonomous_agent.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Week 4 — Autonomous decision-making source code"><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">I2C</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pico_car</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span><span class="p">,</span> <span class="n">Ultrasonic</span><span class="p">,</span> <span class="n">Servo</span><span class="p">,</span> <span class="n">I2cLcd</span><span class="p">,</span> <span class="n">Line_tracking</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># HARDWARE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="n">motor</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">()</span>
+<span class="n">servo</span> <span class="o">=</span> <span class="n">Servo</span><span class="p">()</span>
+<span class="n">ultra</span> <span class="o">=</span> <span class="n">Ultrasonic</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">line_tracking</span> <span class="o">=</span> <span class="n">Line_tracking</span><span class="p">()</span>
+
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span>
+    <span class="mi">0</span><span class="p">,</span>
+    <span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
+    <span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">21</span><span class="p">),</span>
+    <span class="n">freq</span><span class="o">=</span><span class="mi">400000</span>
+<span class="p">)</span>
+
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">I2cLcd</span><span class="p">(</span>
+    <span class="n">i2c</span><span class="p">,</span>
+    <span class="mh">0x27</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">,</span>
+    <span class="mi">16</span>
+<span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># LINE TRACKING SPEEDS</span>
+<span class="c1"># ==================================================</span>
+
+<span class="n">FORWARD_SPEED</span> <span class="o">=</span> <span class="mi">23</span>
+
+<span class="n">SOFT_OUTER_SPEED</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="n">SOFT_INNER_SPEED</span> <span class="o">=</span> <span class="mi">18</span>
+
+<span class="n">HARD_OUTER_SPEED</span> <span class="o">=</span> <span class="mi">25</span>
+<span class="n">HARD_INNER_SPEED</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="n">SEARCH_OUTER_SPEED</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="n">SEARCH_INNER_SPEED</span> <span class="o">=</span> <span class="mi">10</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># OBSTACLE AVOIDANCE SPEEDS</span>
+<span class="c1"># ==================================================</span>
+
+<span class="n">speed_high</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="n">speed_low</span> <span class="o">=</span> <span class="mi">30</span>
+
+<span class="n">left_speed</span> <span class="o">=</span> <span class="mi">45</span>
+<span class="n">right_speed</span> <span class="o">=</span> <span class="mi">45</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># ULTRASONIC SETTINGS</span>
+<span class="c1"># ==================================================</span>
+
+<span class="n">Ultra_Max_Angle</span> <span class="o">=</span> <span class="mi">90</span>
+<span class="n">Ultra_Min_Angle</span> <span class="o">=</span> <span class="o">-</span><span class="mi">90</span>
+
+<span class="n">Angle_Step</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="n">ultra_angle</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">ultra_step</span> <span class="o">=</span> <span class="o">-</span><span class="n">Angle_Step</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># MEMORY</span>
+<span class="c1"># ==================================================</span>
+
+<span class="n">last_display</span> <span class="o">=</span> <span class="s2">""</span>
+<span class="n">info</span> <span class="o">=</span> <span class="s2">""</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># MOTOR FUNCTIONS</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stop_all</span><span class="p">():</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">():</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">FORWARD_SPEED</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># LEFT CURVE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">left_forward</span><span class="p">(</span>
+    <span class="n">outer_speed</span><span class="p">,</span>
+    <span class="n">inner_speed</span>
+<span class="p">):</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="c1"># Left wheels slower</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Right wheels faster</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># RIGHT CURVE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">right_forward</span><span class="p">(</span>
+    <span class="n">outer_speed</span><span class="p">,</span>
+    <span class="n">inner_speed</span>
+<span class="p">):</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="c1"># Left wheels faster</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_left_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">outer_speed</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Right wheels slower</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_front</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+    <span class="n">motor</span><span class="o">.</span><span class="n">motor_right_back</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">inner_speed</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># LINE SENSOR FILTER</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_line_sensors</span><span class="p">():</span>
+
+    <span class="n">readings</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+
+        <span class="n">reading</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">line_tracking</span><span class="o">.</span><span class="n">get_ir_value</span><span class="p">()</span>
+        <span class="p">)</span>
+
+        <span class="n">readings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">reading</span>
+        <span class="p">)</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+
+    <span class="n">best_reading</span> <span class="o">=</span> <span class="n">readings</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">best_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+
+    <span class="k">for</span> <span class="n">reading</span> <span class="ow">in</span> <span class="n">readings</span><span class="p">:</span>
+
+        <span class="n">count</span> <span class="o">=</span> <span class="n">readings</span><span class="o">.</span><span class="n">count</span><span class="p">(</span>
+            <span class="n">reading</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="n">best_count</span><span class="p">:</span>
+
+            <span class="n">best_count</span> <span class="o">=</span> <span class="n">count</span>
+            <span class="n">best_reading</span> <span class="o">=</span> <span class="n">reading</span>
+
+
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="n">best_reading</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># ULTRASONIC FUNCTIONS</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_ultra_distance</span><span class="p">(</span><span class="n">angle</span><span class="p">):</span>
+
+    <span class="n">servo</span><span class="o">.</span><span class="n">set_angle</span><span class="p">(</span>
+        <span class="mi">7</span><span class="p">,</span>
+        <span class="n">angle</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">ultra</span><span class="o">.</span><span class="n">get_distance</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_distance_angle</span><span class="p">():</span>
+
+    <span class="k">global</span> <span class="n">ultra_angle</span>
+    <span class="k">global</span> <span class="n">ultra_step</span>
+
+    <span class="n">ultra_angle</span> <span class="o">+=</span> <span class="n">ultra_step</span>
+
+
+    <span class="k">if</span> <span class="n">ultra_angle</span> <span class="o">&gt;=</span> <span class="n">Ultra_Max_Angle</span><span class="p">:</span>
+
+        <span class="n">ultra_angle</span> <span class="o">=</span> <span class="n">Ultra_Max_Angle</span>
+
+        <span class="n">ultra_step</span> <span class="o">=</span> <span class="o">-</span><span class="n">Angle_Step</span>
+
+
+    <span class="k">elif</span> <span class="n">ultra_angle</span> <span class="o">&lt;=</span> <span class="n">Ultra_Min_Angle</span><span class="p">:</span>
+
+        <span class="n">ultra_angle</span> <span class="o">=</span> <span class="n">Ultra_Min_Angle</span>
+
+        <span class="n">ultra_step</span> <span class="o">=</span> <span class="n">Angle_Step</span>
+
+
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">get_ultra_distance</span><span class="p">(</span>
+        <span class="n">ultra_angle</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">ultra_angle</span><span class="p">,</span>
+        <span class="n">distance</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">set_detection_range</span><span class="p">(</span><span class="n">angle</span><span class="p">):</span>
+
+    <span class="k">global</span> <span class="n">Ultra_Max_Angle</span>
+    <span class="k">global</span> <span class="n">Ultra_Min_Angle</span>
+
+    <span class="n">Ultra_Max_Angle</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+        <span class="n">angle</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="p">)</span>
+
+    <span class="n">Ultra_Min_Angle</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="o">-</span><span class="n">Ultra_Max_Angle</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># OBSERVE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">():</span>
+
+    <span class="c1"># Look straight ahead</span>
+    <span class="n">servo</span><span class="o">.</span><span class="n">set_angle</span><span class="p">(</span>
+        <span class="mi">7</span><span class="p">,</span>
+        <span class="mi">0</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">ultra</span><span class="o">.</span><span class="n">get_distance</span><span class="p">()</span>
+
+    <span class="n">line</span> <span class="o">=</span> <span class="n">read_line_sensors</span><span class="p">()</span>
+
+
+    <span class="n">observation</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"distance"</span><span class="p">:</span> <span class="n">distance</span><span class="p">,</span>
+        <span class="s2">"line"</span><span class="p">:</span> <span class="n">line</span>
+    <span class="p">}</span>
+
+    <span class="k">return</span> <span class="n">observation</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># DECIDE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">observation</span><span class="p">):</span>
+
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">observation</span><span class="p">[</span>
+        <span class="s2">"distance"</span>
+    <span class="p">]</span>
+
+    <span class="n">line</span> <span class="o">=</span> <span class="n">observation</span><span class="p">[</span>
+        <span class="s2">"line"</span>
+    <span class="p">]</span>
+
+
+    <span class="c1"># Highest priority:</span>
+    <span class="c1"># avoid an obstacle</span>
+    <span class="k">if</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">25</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="s2">"AVOID_OBSTACLE"</span>
+
+
+    <span class="c1"># No line</span>
+    <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="k">return</span> <span class="s2">"SEARCH_LINE"</span>
+
+
+    <span class="c1"># Otherwise follow line</span>
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="s2">"FOLLOW_LINE"</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># FOLLOW LINE ACTION</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">follow_line_action</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
+
+
+    <span class="c1"># All three black</span>
+    <span class="k">if</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+
+        <span class="n">forward</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="s2">"FORWARD"</span>
+
+
+    <span class="c1"># Left soft</span>
+    <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="n">left_forward</span><span class="p">(</span>
+            <span class="n">SOFT_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">SOFT_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"LEFT SOFT"</span>
+
+
+    <span class="c1"># Left hard</span>
+    <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="n">left_forward</span><span class="p">(</span>
+            <span class="n">HARD_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">HARD_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"LEFT HARD"</span>
+
+
+    <span class="c1"># Right soft</span>
+    <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+
+        <span class="n">right_forward</span><span class="p">(</span>
+            <span class="n">SOFT_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">SOFT_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"RIGHT SOFT"</span>
+
+
+    <span class="c1"># Right hard</span>
+    <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+
+        <span class="n">right_forward</span><span class="p">(</span>
+            <span class="n">HARD_OUTER_SPEED</span><span class="p">,</span>
+            <span class="n">HARD_INNER_SPEED</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"RIGHT HARD"</span>
+
+
+    <span class="c1"># Centre only</span>
+    <span class="k">elif</span> <span class="n">line</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="n">forward</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="s2">"FORWARD"</span>
+
+
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="n">stop_all</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="s2">"STOP"</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># SEARCH FOR LOST LINE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">search_line</span><span class="p">():</span>
+
+    <span class="c1"># Tiny left search</span>
+    <span class="n">left_forward</span><span class="p">(</span>
+        <span class="n">SEARCH_OUTER_SPEED</span><span class="p">,</span>
+        <span class="n">SEARCH_INNER_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+
+    <span class="n">line</span> <span class="o">=</span> <span class="n">read_line_sensors</span><span class="p">()</span>
+
+
+    <span class="k">if</span> <span class="n">line</span> <span class="o">!=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="k">return</span> <span class="s2">"FOUND LEFT"</span>
+
+
+    <span class="c1"># Tiny right search</span>
+    <span class="n">right_forward</span><span class="p">(</span>
+        <span class="n">SEARCH_OUTER_SPEED</span><span class="p">,</span>
+        <span class="n">SEARCH_INNER_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+
+    <span class="n">line</span> <span class="o">=</span> <span class="n">read_line_sensors</span><span class="p">()</span>
+
+
+    <span class="k">if</span> <span class="n">line</span> <span class="o">!=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]:</span>
+
+        <span class="k">return</span> <span class="s2">"FOUND RIGHT"</span>
+
+
+    <span class="c1"># Return approximately</span>
+    <span class="c1"># to starting position</span>
+    <span class="n">left_forward</span><span class="p">(</span>
+        <span class="n">SEARCH_OUTER_SPEED</span><span class="p">,</span>
+        <span class="n">SEARCH_INNER_SPEED</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="s2">"SEARCH STOP"</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># AVOID OBSTACLE</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">avoid_obstacle_action</span><span class="p">():</span>
+
+    <span class="n">angle</span><span class="p">,</span> <span class="n">distance</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">get_distance_angle</span><span class="p">()</span>
+    <span class="p">)</span>
+
+
+    <span class="k">if</span> <span class="n">distance</span> <span class="o">&gt;=</span> <span class="mi">50</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"forward"</span><span class="p">,</span>
+            <span class="n">speed_high</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"AVOID FORWARD"</span>
+
+
+    <span class="k">elif</span> <span class="p">(</span>
+        <span class="n">distance</span> <span class="o">&gt;=</span> <span class="mi">25</span>
+        <span class="ow">and</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">50</span>
+    <span class="p">):</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"forward"</span><span class="p">,</span>
+            <span class="n">speed_low</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"AVOID SLOW"</span>
+
+
+    <span class="k">elif</span> <span class="p">(</span>
+        <span class="n">distance</span> <span class="o">&gt;=</span> <span class="mi">10</span>
+        <span class="ow">and</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">25</span>
+    <span class="p">):</span>
+
+        <span class="k">if</span> <span class="n">angle</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"left"</span><span class="p">,</span>
+                <span class="n">left_speed</span>
+            <span class="p">)</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="s2">"AVOID LEFT"</span>
+
+
+        <span class="k">elif</span> <span class="n">angle</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mi">10</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"right"</span><span class="p">,</span>
+                <span class="n">right_speed</span>
+            <span class="p">)</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="s2">"AVOID RIGHT"</span>
+
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"left"</span><span class="p">,</span>
+                <span class="n">left_speed</span>
+            <span class="p">)</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="s2">"AVOID LEFT"</span>
+
+
+    <span class="k">elif</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"backward"</span><span class="p">,</span>
+            <span class="n">speed_low</span>
+        <span class="p">)</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">"BACKWARD"</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># ACT</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">act</span><span class="p">(</span>
+    <span class="n">decision</span><span class="p">,</span>
+    <span class="n">observation</span>
+<span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">decision</span> <span class="o">==</span> <span class="s2">"FOLLOW_LINE"</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="n">follow_line_action</span><span class="p">(</span>
+            <span class="n">observation</span><span class="p">[</span><span class="s2">"line"</span><span class="p">]</span>
+        <span class="p">)</span>
+
+
+    <span class="k">elif</span> <span class="n">decision</span> <span class="o">==</span> <span class="s2">"SEARCH_LINE"</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="n">search_line</span><span class="p">()</span>
+
+
+    <span class="k">elif</span> <span class="n">decision</span> <span class="o">==</span> <span class="s2">"AVOID_OBSTACLE"</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="n">avoid_obstacle_action</span><span class="p">()</span>
+
+
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="n">stop_all</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="s2">"STOP"</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># DISPLAY</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_agent_status</span><span class="p">(</span>
+    <span class="n">decision</span><span class="p">,</span>
+    <span class="n">action</span>
+<span class="p">):</span>
+
+    <span class="k">global</span> <span class="n">last_display</span>
+
+
+    <span class="n">display_text</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">decision</span>
+        <span class="o">+</span> <span class="n">action</span>
+    <span class="p">)</span>
+
+
+    <span class="k">if</span> <span class="n">display_text</span> <span class="o">==</span> <span class="n">last_display</span><span class="p">:</span>
+
+        <span class="k">return</span>
+
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"Decision:"</span><span class="p">,</span>
+        <span class="n">decision</span><span class="p">,</span>
+        <span class="s2">"| Action:"</span><span class="p">,</span>
+        <span class="n">action</span>
+    <span class="p">)</span>
+
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="n">decision</span><span class="p">[:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="n">action</span><span class="p">[:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="p">)</span>
+
+
+    <span class="n">last_display</span> <span class="o">=</span> <span class="n">display_text</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># MAIN AGENT LOOP</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">try</span><span class="p">:</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">set_detection_range</span><span class="p">(</span>
+        <span class="mi">40</span>
+    <span class="p">)</span>
+
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"AGENT READY"</span>
+    <span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"OBS DEC ACT"</span>
+    <span class="p">)</span>
+
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+
+        <span class="c1"># 1. OBSERVE</span>
+        <span class="n">observation</span> <span class="o">=</span> <span class="n">observe</span><span class="p">()</span>
+
+
+        <span class="c1"># 2. DECIDE</span>
+        <span class="n">decision</span> <span class="o">=</span> <span class="n">decide</span><span class="p">(</span>
+            <span class="n">observation</span>
+        <span class="p">)</span>
+
+
+        <span class="c1"># Log what the agent sees</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Distance:"</span><span class="p">,</span>
+            <span class="n">observation</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">],</span>
+            <span class="s2">"Line:"</span><span class="p">,</span>
+            <span class="n">observation</span><span class="p">[</span><span class="s2">"line"</span><span class="p">],</span>
+            <span class="s2">"Decision:"</span><span class="p">,</span>
+            <span class="n">decision</span>
+        <span class="p">)</span>
+
+
+        <span class="c1"># 3. ACT</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="n">act</span><span class="p">(</span>
+            <span class="n">decision</span><span class="p">,</span>
+            <span class="n">observation</span>
+        <span class="p">)</span>
+
+
+        <span class="n">show_agent_status</span><span class="p">(</span>
+            <span class="n">decision</span><span class="p">,</span>
+            <span class="n">action</span>
+        <span class="p">)</span>
+
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"Stopped"</span>
+    <span class="p">)</span>
+
+
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+
+    <span class="n">stop_all</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"ERROR"</span>
+    <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"Error:"</span><span class="p">,</span>
+        <span class="n">error</span>
+    <span class="p">)</span>
+
+    <span class="k">raise</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="week-06-voice-control">
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Week 6 — Voice control (laptop)</span>
+      <span class="program-description">Records speech, recognises commands with Whisper, sends them wirelessly to the robot and speaks a response.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Previous test:</strong> Voice control was reported working on 31 August 2026. This is the original laptop program recovered from the conversation; its follow-line command is included unchanged but was not confirmed working by voice.</p>
+    <p class="evidence"><strong>Requirements:</strong> Runs on a computer with Python, Whisper, sounddevice, SciPy and pyttsx3, connected to the robot’s Wi-Fi. It also requires the <a href="#week-06-wifi-receiver">separate Wi-Fi receiver program</a> on the Pico.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">voice_car.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Week 6 — Voice control source code"><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">pyttsx3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sounddevice</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.io.wavfile</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">wav</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">whisper</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">engine</span> <span class="o">=</span> <span class="n">pyttsx3</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+    <span class="n">engine</span><span class="o">.</span><span class="n">say</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">engine</span><span class="o">.</span><span class="n">runAndWait</span><span class="p">()</span>
+
+<span class="n">CAR_IP</span> <span class="o">=</span> <span class="s2">"192.168.4.1"</span>
+<span class="n">CAR_PORT</span> <span class="o">=</span> <span class="mi">4000</span>
+
+<span class="n">sample_rate</span> <span class="o">=</span> <span class="mi">16000</span>
+<span class="n">seconds</span> <span class="o">=</span> <span class="mi">2</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Loading Whisper..."</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">whisper</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"tiny.en"</span><span class="p">)</span>
+
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">()</span>
+<span class="n">s</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">CAR_IP</span><span class="p">,</span> <span class="n">CAR_PORT</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">send_to_car</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">s</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">s</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
+
+    <span class="k">except</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">s</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">()</span>
+        <span class="n">s</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="n">CAR_IP</span><span class="p">,</span> <span class="n">CAR_PORT</span><span class="p">))</span>
+        <span class="n">s</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_command</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="s2">"follow"</span> <span class="ow">in</span> <span class="n">text</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="s2">"line"</span> <span class="ow">in</span> <span class="n">text</span>
+        <span class="ow">or</span> <span class="s2">"lie"</span> <span class="ow">in</span> <span class="n">text</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"FOLLOW_LINE"</span>
+
+    <span class="k">elif</span> <span class="s2">"forward"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"FORWARD"</span>
+
+    <span class="k">elif</span> <span class="s2">"back"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"BACKWARD"</span>
+
+    <span class="k">elif</span> <span class="s2">"left"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"LEFT"</span>
+
+    <span class="k">elif</span> <span class="s2">"right"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"RIGHT"</span>
+
+    <span class="k">elif</span> <span class="s2">"stop"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"STOP"</span>
+
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"UNKNOWN"</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Speak now..."</span><span class="p">)</span>
+
+
+<span class="n">recording</span> <span class="o">=</span> <span class="n">sd</span><span class="o">.</span><span class="n">rec</span><span class="p">(</span>
+    <span class="nb">int</span><span class="p">(</span><span class="n">seconds</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">),</span>
+    <span class="n">samplerate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+    <span class="n">channels</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="s2">"int16"</span><span class="p">,</span>
+    <span class="n">device</span><span class="o">=</span><span class="mi">2</span>
+<span class="p">)</span>
+
+
+<span class="n">sd</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+
+
+<span class="n">wav</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+    <span class="s2">"voice_command.wav"</span><span class="p">,</span>
+    <span class="n">sample_rate</span><span class="p">,</span>
+    <span class="n">recording</span>
+<span class="p">)</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Listening..."</span><span class="p">)</span>
+
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">transcribe</span><span class="p">(</span>
+    <span class="s2">"voice_command.wav"</span><span class="p">,</span>
+    <span class="n">language</span><span class="o">=</span><span class="s2">"English"</span><span class="p">,</span>
+    <span class="n">fp16</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
+
+
+<span class="n">heard</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Whisper heard:"</span><span class="p">,</span> <span class="n">heard</span><span class="p">)</span>
+
+
+<span class="n">command</span> <span class="o">=</span> <span class="n">parse_command</span><span class="p">(</span><span class="n">heard</span><span class="p">)</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Command:"</span><span class="p">,</span> <span class="n">command</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"FORWARD"</span><span class="p">:</span>
+    <span class="n">send_to_car</span><span class="p">(</span><span class="s2">"up"</span><span class="p">)</span>
+    <span class="n">speak</span><span class="p">(</span><span class="s2">"Moving forward"</span><span class="p">)</span>
+
+<span class="k">elif</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"BACKWARD"</span><span class="p">:</span>
+    <span class="n">send_to_car</span><span class="p">(</span><span class="s2">"down"</span><span class="p">)</span>
+    <span class="n">speak</span><span class="p">(</span><span class="s2">"Moving backward"</span><span class="p">)</span>
+
+<span class="k">elif</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"LEFT"</span><span class="p">:</span>
+    <span class="n">send_to_car</span><span class="p">(</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">speak</span><span class="p">(</span><span class="s2">"Turning left"</span><span class="p">)</span>
+
+<span class="k">elif</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"RIGHT"</span><span class="p">:</span>
+    <span class="n">send_to_car</span><span class="p">(</span><span class="s2">"right"</span><span class="p">)</span>
+    <span class="n">speak</span><span class="p">(</span><span class="s2">"Turning right"</span><span class="p">)</span>
+
+<span class="k">elif</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"STOP"</span><span class="p">:</span>
+    <span class="n">send_to_car</span><span class="p">(</span><span class="s2">"stop"</span><span class="p">)</span>
+    <span class="n">speak</span><span class="p">(</span><span class="s2">"Stopping"</span><span class="p">)</span>
+
+<span class="k">elif</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"FOLLOW_LINE"</span><span class="p">:</span>
+    <span class="n">send_to_car</span><span class="p">(</span><span class="s2">"trackLine"</span><span class="p">)</span>
+    <span class="n">speak</span><span class="p">(</span><span class="s2">"Following line"</span><span class="p">)</span>
+
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Command not recognised"</span><span class="p">)</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+
+<details class="program" id="week-06-wifi-receiver">
+  <summary>
+    <span class="program-heading">
+      <span class="program-title">Week 6 — Wi-Fi receiver (Pico)</span>
+      <span class="program-description">Receives the laptop's wireless movement commands through the ESP8266 hotspot and controls the robot's motors and LCD.</span>
+    </span>
+    <span class="summary-meta"><span class="file-type">MicroPython</span><span class="chevron" aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="program-body">
+    <p class="evidence"><strong>Recovery:</strong> This complete receiver was recovered from saved code dated 28 August 2026. Its imports, movement commands, line-tracking loop and stop handling match the recorded description of the later receiver used in the project. Voice-driven movement was reported working on 31 August; the exact final receiver revision could not be independently compared.</p>
+    <p class="evidence"><strong>Requirements:</strong> Runs on the Pico with MicroPython, the Adeept ESP8266 module, <code>pico_car</code> and the separate modules <code>line_tracking_working</code>, <code>avoid_obstacles</code> and <code>keep_distance</code>. The original robot hotspot configuration has an empty password; no personal network credentials are included.</p>
+    <div class="code-frame">
+      <div class="code-toolbar">
+        <code class="filename">wifi_pico.py</code>
+        <span class="toolbar-actions">
+          <button type="button" data-action="copy">Copy code</button>
+          <button type="button" data-action="download">Download .py</button>
+        </span>
+      </div>
+      <pre tabindex="0" aria-label="Week 6 — Wi-Fi receiver source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">UART</span><span class="p">,</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">I2C</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pico_car</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span><span class="p">,</span> <span class="n">I2cLcd</span><span class="p">,</span> <span class="n">Servo</span><span class="p">,</span> <span class="n">WS2812</span><span class="p">,</span> <span class="n">Buzzer</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">line_tracking_working</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">line_tracking</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">avoid_obstacles</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">keep_distance</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ujson</span>
+
+
+<span class="n">SSID</span> <span class="o">=</span> <span class="s1">'Adeept_ESP8266_ADR032'</span>
+<span class="n">password</span> <span class="o">=</span> <span class="s1">''</span>
+<span class="n">Port</span> <span class="o">=</span> <span class="s1">'4000'</span>
+
+<span class="n">uart</span> <span class="o">=</span> <span class="n">UART</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">115200</span><span class="p">)</span>
+
+<span class="n">servo</span> <span class="o">=</span> <span class="n">Servo</span><span class="p">()</span>
+<span class="n">motor</span> <span class="o">=</span> <span class="n">Motor</span><span class="p">()</span>
+<span class="n">ws2812</span> <span class="o">=</span> <span class="n">WS2812</span><span class="p">()</span>
+<span class="n">buzzer</span> <span class="o">=</span> <span class="n">Buzzer</span><span class="p">()</span>
+
+<span class="n">DEFAULT_I2C_ADDR</span> <span class="o">=</span> <span class="mh">0x27</span>
+
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span>
+    <span class="mi">0</span><span class="p">,</span>
+    <span class="n">sda</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
+    <span class="n">scl</span><span class="o">=</span><span class="n">Pin</span><span class="p">(</span><span class="mi">21</span><span class="p">),</span>
+    <span class="n">freq</span><span class="o">=</span><span class="mi">400000</span>
+<span class="p">)</span>
+
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">I2cLcd</span><span class="p">(</span>
+    <span class="n">i2c</span><span class="p">,</span>
+    <span class="n">DEFAULT_I2C_ADDR</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">,</span>
+    <span class="mi">16</span>
+<span class="p">)</span>
+
+
+<span class="n">info</span> <span class="o">=</span> <span class="s1">''</span>
+<span class="n">lcd_print</span> <span class="o">=</span> <span class="s1">''</span>
+<span class="n">lcd_print2</span> <span class="o">=</span> <span class="s1">''</span>
+
+<span class="n">speed</span> <span class="o">=</span> <span class="mi">40</span>
+
+<span class="n">mark</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">servo_angle</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">servo_mark</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+<span class="n">light_mode</span> <span class="o">=</span> <span class="s1">'breath'</span>
+<span class="n">color</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># ESP8266 COMMANDS</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sendCMD</span><span class="p">(</span><span class="n">cmd</span><span class="p">):</span>
+
+    <span class="n">uart</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">cmd</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\r\n</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">uart</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">uart</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sendData</span><span class="p">(</span><span class="n">ID</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+
+    <span class="n">command</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s1">'AT+CIPSEND='</span>
+        <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">ID</span><span class="p">)</span>
+        <span class="o">+</span> <span class="s1">','</span>
+        <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+    <span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+
+    <span class="n">uart</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># RECEIVE WIFI DATA</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ReceiveData</span><span class="p">():</span>
+
+    <span class="n">s</span> <span class="o">=</span> <span class="n">uart</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'+IPD'</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+
+            <span class="n">n1</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'+IPD,'</span><span class="p">)</span>
+
+            <span class="n">n2</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+                <span class="s1">','</span><span class="p">,</span>
+                <span class="n">n1</span> <span class="o">+</span> <span class="mi">5</span>
+            <span class="p">)</span>
+
+            <span class="n">ID</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+                <span class="n">s</span><span class="p">[</span><span class="n">n1</span> <span class="o">+</span> <span class="mi">5</span><span class="p">:</span><span class="n">n2</span><span class="p">]</span>
+            <span class="p">)</span>
+
+            <span class="n">n3</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">':'</span><span class="p">)</span>
+
+            <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="n">n3</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:]</span>
+
+            <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+            <span class="k">return</span> <span class="n">ID</span><span class="p">,</span> <span class="n">s</span>
+
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># WIFI SETUP</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">():</span>
+
+    <span class="n">uart</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'+++'</span><span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">uart</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">uart</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span><span class="s2">"AT"</span><span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span>
+        <span class="s2">"AT+CWMODE=2"</span>
+    <span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span>
+        <span class="s2">"AT+RST"</span>
+    <span class="p">)</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span>
+        <span class="s1">'AT+CWSAP="'</span>
+        <span class="o">+</span> <span class="n">SSID</span>
+        <span class="o">+</span> <span class="s1">'","'</span>
+        <span class="o">+</span> <span class="n">password</span>
+        <span class="o">+</span> <span class="s1">'",11,0'</span>
+    <span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span>
+        <span class="s2">"AT+CIPMUX=1"</span>
+    <span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span>
+        <span class="s2">"AT+CIPSERVER=1,"</span>
+        <span class="o">+</span> <span class="n">Port</span>
+    <span class="p">)</span>
+
+    <span class="n">sendCMD</span><span class="p">(</span>
+        <span class="s2">"AT+CIFSR"</span>
+    <span class="p">)</span>
+
+    <span class="n">buzzer</span><span class="o">.</span><span class="n">sound</span><span class="p">()</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+    <span class="n">buzzer</span><span class="o">.</span><span class="n">bequiet</span><span class="p">()</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"hotspot:"</span>
+        <span class="o">+</span> <span class="n">SSID</span>
+        <span class="o">+</span> <span class="s2">" start, IP:=192.168.4.1 Port:"</span>
+        <span class="o">+</span> <span class="n">Port</span>
+    <span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"IP:192.168.4.1"</span>
+    <span class="p">)</span>
+
+    <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">Port:"</span> <span class="o">+</span> <span class="n">Port</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># WIFI CONTROL</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">WiFi_control</span><span class="p">():</span>
+
+    <span class="k">global</span> <span class="n">info</span>
+    <span class="k">global</span> <span class="n">lcd_print</span>
+    <span class="k">global</span> <span class="n">servo_mark</span>
+    <span class="k">global</span> <span class="n">mark</span>
+    <span class="k">global</span> <span class="n">speed</span>
+    <span class="k">global</span> <span class="n">light_mode</span>
+    <span class="k">global</span> <span class="n">color</span>
+
+    <span class="n">ID</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">ReceiveData</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">ID</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"_____"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"_____"</span><span class="p">)</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># OBSTACLE AVOIDANCE</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"automatic"</span><span class="p">:</span>
+
+        <span class="k">try</span><span class="p">:</span>
+
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+                <span class="n">avoid_obstacles</span><span class="o">.</span><span class="n">test</span><span class="p">()</span>
+
+                <span class="n">ID</span><span class="p">,</span> <span class="n">new_command</span> <span class="o">=</span> <span class="n">ReceiveData</span><span class="p">()</span>
+
+                <span class="k">if</span> <span class="n">ID</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+                    <span class="k">if</span> <span class="p">(</span>
+                        <span class="n">new_command</span>
+                        <span class="o">==</span> <span class="s2">"automaticOff"</span>
+                        <span class="ow">or</span> <span class="n">new_command</span>
+                        <span class="o">==</span> <span class="s2">"stop"</span>
+                    <span class="p">):</span>
+
+                        <span class="n">servo</span><span class="o">.</span><span class="n">set_angle</span><span class="p">(</span>
+                            <span class="mi">7</span><span class="p">,</span>
+                            <span class="mi">0</span>
+                        <span class="p">)</span>
+
+                        <span class="n">lcd_print</span> <span class="o">=</span> <span class="p">(</span>
+                            <span class="s2">"automatic stop"</span>
+                        <span class="p">)</span>
+
+                        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+                        <span class="k">break</span>
+
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># LINE TRACKING</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"trackLine"</span><span class="p">:</span>
+
+        <span class="k">try</span><span class="p">:</span>
+
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Following line"</span>
+
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+                <span class="c1"># USE THE EXACT WORKING</span>
+                <span class="c1"># LINE TRACKER</span>
+                <span class="n">line_tracking</span><span class="o">.</span><span class="n">line_track</span><span class="p">()</span>
+
+                <span class="c1"># SAME LOOP SPEED AS</span>
+                <span class="c1"># WORKING VERSION</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+                <span class="n">ID</span><span class="p">,</span> <span class="n">new_command</span> <span class="o">=</span> <span class="n">ReceiveData</span><span class="p">()</span>
+
+                <span class="k">if</span> <span class="n">ID</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+                    <span class="k">if</span> <span class="p">(</span>
+                        <span class="n">new_command</span>
+                        <span class="o">==</span> <span class="s2">"trackLineOff"</span>
+                        <span class="ow">or</span> <span class="n">new_command</span>
+                        <span class="o">==</span> <span class="s2">"stop"</span>
+                    <span class="p">):</span>
+
+                        <span class="n">line_tracking</span><span class="o">.</span><span class="n">stop_all</span><span class="p">()</span>
+
+                        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Stopped"</span>
+
+                        <span class="k">break</span>
+
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+
+            <span class="n">line_tracking</span><span class="o">.</span><span class="n">stop_all</span><span class="p">()</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># SPEED</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"wsB"</span><span class="p">):</span>
+
+        <span class="n">speed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+            <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="p">)</span> <span class="o">*</span> <span class="mi">10</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># KEEP DISTANCE</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"keepDistance"</span><span class="p">:</span>
+
+        <span class="k">try</span><span class="p">:</span>
+
+            <span class="n">servo</span><span class="o">.</span><span class="n">set_angle</span><span class="p">(</span>
+                <span class="mi">7</span><span class="p">,</span>
+                <span class="mi">0</span>
+            <span class="p">)</span>
+
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+                <span class="n">keep_distance</span><span class="o">.</span><span class="n">keep_distance</span><span class="p">()</span>
+
+                <span class="n">ID</span><span class="p">,</span> <span class="n">new_command</span> <span class="o">=</span> <span class="n">ReceiveData</span><span class="p">()</span>
+
+                <span class="k">if</span> <span class="n">ID</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+                    <span class="k">if</span> <span class="p">(</span>
+                        <span class="n">new_command</span>
+                        <span class="o">==</span> <span class="s2">"keepDistanceOff"</span>
+                        <span class="ow">or</span> <span class="n">new_command</span>
+                        <span class="o">==</span> <span class="s2">"stop"</span>
+                    <span class="p">):</span>
+
+                        <span class="n">lcd_print</span> <span class="o">=</span> <span class="p">(</span>
+                            <span class="s2">"keepDistance stop"</span>
+                        <span class="p">)</span>
+
+                        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+                        <span class="k">break</span>
+
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># NORMAL MOVEMENT</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"forward"</span><span class="p">):</span>
+
+        <span class="n">angle</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+            <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">angle</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"right_forward"</span><span class="p">,</span>
+                <span class="n">speed</span>
+            <span class="p">)</span>
+
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Right Forward"</span>
+            <span class="p">)</span>
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"left_forward"</span><span class="p">,</span>
+                <span class="n">speed</span>
+            <span class="p">)</span>
+
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Left Forward"</span>
+            <span class="p">)</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"backward"</span><span class="p">):</span>
+
+        <span class="n">angle</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+            <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">angle</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"left_backward"</span><span class="p">,</span>
+                <span class="n">speed</span>
+            <span class="p">)</span>
+
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Left Backward"</span>
+            <span class="p">)</span>
+
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+                <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"right_backward"</span><span class="p">,</span>
+                <span class="n">speed</span>
+            <span class="p">)</span>
+
+            <span class="n">lcd_print</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Right Backward"</span>
+            <span class="p">)</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"left"</span><span class="p">):</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"left"</span><span class="p">,</span>
+            <span class="n">speed</span>
+        <span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Left"</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"right"</span><span class="p">):</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"right"</span><span class="p">,</span>
+            <span class="n">speed</span>
+        <span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Right"</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"up"</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"forward"</span><span class="p">,</span>
+            <span class="n">speed</span>
+        <span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Forward"</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"down"</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"backward"</span><span class="p">,</span>
+            <span class="n">speed</span>
+        <span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Backward"</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"lookleft"</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"turn_left"</span><span class="p">,</span>
+            <span class="n">speed</span>
+        <span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Turn Left"</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"lookright"</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">move</span><span class="p">(</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"turn_right"</span><span class="p">,</span>
+            <span class="n">speed</span>
+        <span class="p">)</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Turn Right"</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># STOP</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"stop"</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+        <span class="n">line_tracking</span><span class="o">.</span><span class="n">stop_all</span><span class="p">()</span>
+
+        <span class="n">lcd_print</span> <span class="o">=</span> <span class="s2">"Stopped"</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># BUZZER</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"Buzzer_Music"</span><span class="p">:</span>
+
+        <span class="n">buzzer</span><span class="o">.</span><span class="n">play_birthday_song</span><span class="p">()</span>
+
+
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"Buzzer_Music_Off"</span><span class="p">:</span>
+
+        <span class="n">buzzer</span><span class="o">.</span><span class="n">bequiet</span><span class="p">()</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># LIGHTS</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">elif</span> <span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"lightMode"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+
+        <span class="n">ws2812_data</span> <span class="o">=</span> <span class="n">ujson</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+
+        <span class="n">light_mode</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">ws2812_data</span><span class="p">[</span><span class="s2">"lightMode"</span><span class="p">]</span>
+        <span class="p">)</span>
+
+        <span class="n">color</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">ws2812_data</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span>
+        <span class="p">)</span>
+
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+            <span class="k">if</span> <span class="n">light_mode</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+                <span class="s2">"breath"</span>
+            <span class="p">)</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+
+                <span class="n">ws2812</span><span class="o">.</span><span class="n">breath</span><span class="p">(</span>
+                    <span class="n">color</span>
+                <span class="p">)</span>
+
+            <span class="k">elif</span> <span class="n">light_mode</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+                <span class="s2">"flowing"</span>
+            <span class="p">)</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+
+                <span class="n">ws2812</span><span class="o">.</span><span class="n">flowing</span><span class="p">(</span>
+                    <span class="n">color</span>
+                <span class="p">)</span>
+
+            <span class="k">elif</span> <span class="n">light_mode</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+                <span class="s2">"police"</span>
+            <span class="p">)</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+
+                <span class="n">ws2812</span><span class="o">.</span><span class="n">police</span><span class="p">(</span>
+                    <span class="n">color</span>
+                <span class="p">)</span>
+
+            <span class="k">elif</span> <span class="n">light_mode</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+                <span class="s2">"rainbow"</span>
+            <span class="p">)</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+
+                <span class="n">ws2812</span><span class="o">.</span><span class="n">rainbow</span><span class="p">()</span>
+
+
+            <span class="n">ID</span><span class="p">,</span> <span class="n">new_command</span> <span class="o">=</span> <span class="n">ReceiveData</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">ID</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+
+                <span class="k">if</span> <span class="n">new_command</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+                    <span class="s2">"lightMode"</span>
+                <span class="p">)</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+
+                    <span class="n">ws2812_data</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">ujson</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span>
+                            <span class="n">new_command</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+
+                    <span class="n">light_mode</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">ws2812_data</span><span class="p">[</span>
+                            <span class="s2">"lightMode"</span>
+                        <span class="p">]</span>
+                    <span class="p">)</span>
+
+                    <span class="n">color</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">ws2812_data</span><span class="p">[</span>
+                            <span class="s2">"data"</span>
+                        <span class="p">]</span>
+                    <span class="p">)</span>
+
+                    <span class="k">continue</span>
+
+                <span class="k">else</span><span class="p">:</span>
+
+                    <span class="n">ws2812</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+
+                    <span class="k">break</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># UNKNOWN COMMAND</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="n">motor</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">()</span>
+
+
+    <span class="c1"># ==================================================</span>
+    <span class="c1"># LCD</span>
+    <span class="c1"># ==================================================</span>
+
+    <span class="k">if</span> <span class="n">info</span> <span class="o">!=</span> <span class="n">lcd_print</span><span class="p">:</span>
+
+        <span class="n">lcd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+        <span class="n">lcd</span><span class="o">.</span><span class="n">putstr</span><span class="p">(</span>
+            <span class="n">lcd_print</span>
+        <span class="p">)</span>
+
+        <span class="n">info</span> <span class="o">=</span> <span class="n">lcd_print</span>
+
+
+<span class="c1"># ==================================================</span>
+<span class="c1"># MAIN</span>
+<span class="c1"># ==================================================</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+
+    <span class="n">setup</span><span class="p">()</span>
+
+    <span class="n">connect_mark</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+
+        <span class="n">WiFi_control</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">connect_mark</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="s2">"Waiting for connection..."</span>
+            <span class="p">)</span>
+
+            <span class="n">connect_mark</span> <span class="o">=</span> <span class="mi">1</span>
+</code></pre>
+    </div>
+  </div>
+</details>
+<footer>Recovered project code · Each file is a separate program. The download filenames are descriptive labels.</footer>
+</main>
+<script>
+document.querySelectorAll('button[data-action]').forEach(button=>button.addEventListener('click',async()=>{
+  const section=button.closest('.program');
+  const source=section.querySelector('pre code').textContent;
+  const filename=section.querySelector('.filename').textContent;
+  if(button.dataset.action==='download'){
+    const url=URL.createObjectURL(new Blob([source],{type:'text/x-python;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }else{
+    try{
+      if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(source);
+      else {const t=document.createElement('textarea');t.value=source;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();if(!document.execCommand('copy'))throw Error('Copy unavailable');t.remove();}
+      button.textContent='Copied!';setTimeout(()=>button.textContent='Copy code',1400);
+    }catch(error){button.textContent='Select code to copy';}
+  }
+}));
+document.querySelectorAll('.jump a').forEach(link=>link.addEventListener('click',()=>{const panel=document.querySelector(link.getAttribute('href'));if(panel)panel.open=true;}));
+</script>
+</body>
+</html>
