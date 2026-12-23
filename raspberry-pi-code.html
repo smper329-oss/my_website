@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raspberry Pi 5 — Project Code | Shay Malik</title>
+<style>
+:root { color-scheme: light; --ink:#353535; --muted:#666; --accent:#c53b0b; --border:#eadfd7; --bg:#fff; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial,Helvetica,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+a { color:var(--accent); text-decoration:none; } a:hover { color:#d83b00; text-decoration:underline; }
+.sitebar { background:#fff; border-bottom:1px solid var(--border); }
+.sitebar-inner { max-width:1040px; margin:auto; padding:18px 26px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.brand { font-family:Georgia,serif; font-weight:normal; font-size:1.2rem; color:#d83b00; }
+.preview-notice { font-size:.78rem; color:var(--muted); }
+main { max-width:1040px; margin:auto; padding:44px 26px 60px; }
+.breadcrumb { font-size:.88rem; color:var(--muted); margin:0 0 16px; }
+h1 { font-family:Georgia,serif; font-weight:normal; color:#d83b00; font-size:clamp(2rem,5vw,3.3rem); line-height:1.22; margin:0 0 12px; }
+.intro { color:var(--muted); max-width:780px; margin:0 0 18px; font-size:1.05rem; }
+.note { font-size:.9rem; max-width:780px; border-left:3px solid #d83b00; padding:8px 14px; background:#fff7f2; color:#353535; margin:18px 0 28px; }
+.jump { display:flex; gap:8px 20px; flex-wrap:wrap; margin:0 0 30px; font-size:.88rem; }
+.jump a { padding:3px 0; text-decoration:underline; text-underline-offset:3px; }
+.program { background:#fff; border:1px solid var(--border); border-radius:12px; margin:13px 0; scroll-margin-top:14px; overflow:hidden; }
+.program summary { padding:21px 22px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:20px; list-style:none; }
+.program summary::-webkit-details-marker { display:none; }
+.program summary:focus-visible { outline:3px solid #d83b00; outline-offset:-4px; }
+.program-heading { display:flex; flex-direction:column; gap:4px; }
+.program-title { font-family:Georgia,serif; color:#d83b00; font-size:1.3rem; font-weight:normal; }
+.program-description { color:var(--muted); font-size:.93rem; }
+.summary-meta { display:flex; align-items:center; gap:13px; flex:none; }
+.file-type { font-size:.76rem; color:#6b6b6b; }
+.chevron { font-size:1.5rem; line-height:1; color:#a6542c; transition:transform .15s ease; }
+.program[open] .chevron { transform:rotate(180deg); }
+.program-body { padding:0 22px 22px; }
+.evidence { color:var(--muted); font-size:.84rem; margin:0 0 13px; }
+.code-frame { border-radius:8px; overflow:hidden; border:1px solid #303748; background:#20242c; color:#fafafa; }
+.code-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 13px; background:#2b313d; border-bottom:1px solid #444d5a; flex-wrap:wrap; }
+.filename { color:#dce5f0; font-size:.8rem; overflow-wrap:anywhere; }
+.toolbar-actions { display:flex; gap:8px; flex-wrap:wrap; }
+button { border:1px solid #c53b0b; background:#a9360d; color:#fff; font:inherit; font-size:.76rem; border-radius:5px; padding:5px 9px; cursor:pointer; }
+button:hover { background:#8a2a09; }
+button:focus-visible { outline:2px solid #f9bd9d; }
+pre { margin:0; padding:18px; overflow-x:auto; height:auto; max-height:none; tab-size:4; }
+pre code { font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:.86rem; line-height:1.62; }
+footer { border-top:1px solid var(--border); margin-top:40px; padding-top:18px; color:var(--muted); font-size:.85rem; }
+@media(max-width:600px) { main { padding:30px 15px 40px; } .sitebar-inner { padding:15px; } .program summary { padding:16px; gap:10px; } .program-body { padding:0 13px 16px; } .file-type { display:none; } .program-title { font-size:1.05rem; } .program-description { font-size:.85rem; } pre { padding:13px; } }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #49483e }
+.highlight { background: #272822; color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #FF4689 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #66D9EF } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #A6E22E } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+
+
+.group { margin:36px 0 14px; }
+.group h2 { font-family:Georgia,serif; font-weight:normal; color:#d83b00; font-size:1.7rem; margin:0 0 14px; scroll-margin-top:18px; }
+.group p.group-desc { color:var(--muted); font-size:.92rem; margin:0 0 16px; }
+pre { max-height:none; overflow-x:auto; overflow-y:visible; }
+</style></head>
+<body>
+<header class="sitebar"><div class="sitebar-inner"><span class="brand">Shay Malik</span></div></header>
+<main>
+<p class="breadcrumb"><a href="raspberry-pi.html">← Back to the Raspberry Pi project</a></p>
+<h1>Raspberry Pi 5 — Project Code</h1>
+<p class="intro">A collection of 26 Python programs and exercises from my Raspberry Pi 5 and Python bootcamp, organised by topic.</p>
+<p class="note">Recovered programs are based on my project notes and screenshots. Where the complete original file was unavailable, restored or reconstructed code is clearly labelled. The Python syntax has been checked; the final game logic has also been checked with simulated inputs. GPIO programs need a Raspberry Pi with GPIO Zero and the original LED and button circuit. They have not been retested on the physical hardware. Light-sensor readings are simulated.</p>
+<nav class="jump" aria-label="Jump to topic"><a href="#python-basics">Python basics</a><a href="#loops-and-functions">Loops and functions</a><a href="#number-guessing-game">Number-guessing game</a><a href="#led-and-button-projects">LED and button projects</a><a href="#reaction-time-games">Reaction-time games</a><a href="#light-sensor-simulations">Light-sensor simulations</a></nav>
+<section class="group"><h2 id="python-basics">Python basics</h2>
+<details class="program" id="horsepower-boost" open>
+<summary><span class="program-heading"><span class="program-title">Increasing horsepower</span><span class="program-description">Updates a variable and prints the new horsepower.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 21 October. Output: 600.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">horsepower_boost.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Increasing horsepower source code"><code class="highlight"><span class="n">horsepower</span> <span class="o">=</span> <span class="mi">500</span>
+<span class="n">horsepower</span> <span class="o">=</span> <span class="n">horsepower</span> <span class="o">+</span> <span class="mi">100</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">horsepower</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="car-speed">
+<summary><span class="program-heading"><span class="program-title">Car names and speed</span><span class="program-description">Stores text and numerical values in variables.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 21 October. Output: Ferrari, speed, 200.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">car_speed.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Car names and speed source code"><code class="highlight"><span class="n">car</span> <span class="o">=</span> <span class="s2">"Ferrari"</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"speed"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="speed-calculations">
+<summary><span class="program-heading"><span class="program-title">Speed calculations</span><span class="program-description">Multiplies and subtracts values.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 21 October. Output: 130.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">speed_calculations.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Speed calculations source code"><code class="highlight"><span class="n">speed</span> <span class="o">=</span> <span class="mi">80</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="n">speed</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="n">speed</span> <span class="o">-</span> <span class="mi">30</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="horsepower-input">
+<summary><span class="program-heading"><span class="program-title">Horsepower input</span><span class="program-description">Takes user input, converts it to an integer and adds 200.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 21 October. Input 450 gives 650.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">horsepower_input.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Horsepower input source code"><code class="highlight"><span class="n">horsepower</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"please enter a horsepower"</span><span class="p">)</span>
+<span class="n">horsepower</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">horsepower</span><span class="p">)</span>
+<span class="n">horsepower</span> <span class="o">=</span> <span class="n">horsepower</span> <span class="o">+</span> <span class="mi">200</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">horsepower</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="ferrari-speed-checker">
+<summary><span class="program-heading"><span class="program-title">Ferrari speed checker</span><span class="program-description">Uses if and else to classify a car’s speed.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 21 October; indentation restored.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">ferrari_speed_checker.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Ferrari speed checker source code"><code class="highlight"><span class="n">speed</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"please enter a speed"</span><span class="p">)</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">speed</span> <span class="o">&gt;</span> <span class="mi">250</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Extremely fast"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Normal speed"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="horsepower-classifier">
+<summary><span class="program-heading"><span class="program-title">Horsepower classifier</span><span class="program-description">Uses if, elif and else to classify cars into four categories.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered classification logic, 21 October; input prompt restored. The 300, 500 and 700 horsepower boundary tests were confirmed.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">horsepower_classifier.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Horsepower classifier source code"><code class="highlight"><span class="n">horsepower</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"please enter a horsepower"</span><span class="p">)</span>
+<span class="n">horsepower</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">horsepower</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">horsepower</span> <span class="o">&gt;=</span> <span class="mi">700</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Hypercar"</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">horsepower</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Supercar"</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">horsepower</span> <span class="o">&gt;=</span> <span class="mi">300</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Sports car"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Everyday car"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+</section>
+<section class="group"><h2 id="loops-and-functions">Loops and functions</h2>
+<details class="program" id="race-speed">
+<summary><span class="program-heading"><span class="program-title">Race speed loop</span><span class="program-description">Uses a while loop to increase speed until the car reaches 200.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 22 October. Output: 40, 80, 120, 160, 200.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">race_speed.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Race speed loop source code"><code class="highlight"><span class="n">speed</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">speed</span> <span class="o">&lt;</span> <span class="mi">200</span><span class="p">:</span>
+    <span class="n">speed</span> <span class="o">=</span> <span class="n">speed</span> <span class="o">+</span> <span class="mi">40</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Race speed reached!"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="practice-password">
+<summary><span class="program-heading"><span class="program-title">Practice password loop</span><span class="program-description">Repeats a prompt until a fixed demonstration word is entered.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered exercise, 22 October. Ferrari is a fictional practice password, not a real account credential or secure login system.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">practice_password.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Practice password loop source code"><code class="highlight"><span class="n">password</span> <span class="o">=</span> <span class="s2">""</span>
+<span class="k">while</span> <span class="n">password</span> <span class="o">!=</span> <span class="s2">"Ferrari"</span><span class="p">:</span>
+    <span class="n">password</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Please enter a password"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Access granted!"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="pit-stop">
+<summary><span class="program-heading"><span class="program-title">Pit-stop function</span><span class="program-description">Defines a function and calls it three times.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered function and calls, 22 October.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">pit_stop.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Pit-stop function source code"><code class="highlight"><span class="k">def</span><span class="w"> </span><span class="nf">pit_stop</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Changing tyres!"</span><span class="p">)</span>
+
+<span class="n">pit_stop</span><span class="p">()</span>
+<span class="n">pit_stop</span><span class="p">()</span>
+<span class="n">pit_stop</span><span class="p">()</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="show-speed">
+<summary><span class="program-heading"><span class="program-title">Speed display function</span><span class="program-description">Passes different speeds into the same function.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered function and calls, 22 October.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">show_speed.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Speed display function source code"><code class="highlight"><span class="k">def</span><span class="w"> </span><span class="nf">show_speed</span><span class="p">(</span><span class="n">speed</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Current speed:"</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+
+<span class="n">show_speed</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">show_speed</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="n">show_speed</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="race-car">
+<summary><span class="program-heading"><span class="program-title">Race-car function</span><span class="program-description">Passes car names as function arguments.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered function and examples, 22 October.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">race_car.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Race-car function source code"><code class="highlight"><span class="k">def</span><span class="w"> </span><span class="nf">race_car</span><span class="p">(</span><span class="n">car</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Racing car:"</span><span class="p">,</span> <span class="n">car</span><span class="p">)</span>
+
+<span class="n">race_car</span><span class="p">(</span><span class="s2">"Ferrari"</span><span class="p">)</span>
+<span class="n">race_car</span><span class="p">(</span><span class="s2">"Porsche"</span><span class="p">)</span>
+<span class="n">race_car</span><span class="p">(</span><span class="s2">"Mclaren"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="boost">
+<summary><span class="program-heading"><span class="program-title">Returning a value</span><span class="program-description">Returns the increased horsepower from a function.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 30 October. Output: 600.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">boost.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Returning a value source code"><code class="highlight"><span class="k">def</span><span class="w"> </span><span class="nf">boost</span><span class="p">(</span><span class="n">horsepower</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">horsepower</span> <span class="o">+</span> <span class="mi">100</span>
+
+<span class="n">answer</span> <span class="o">=</span> <span class="n">boost</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="total-power">
+<summary><span class="program-heading"><span class="program-title">Total horsepower</span><span class="program-description">Adds up all the values in a list using a function.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 30 October. Output: 1800.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">total_power.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Total horsepower source code"><code class="highlight"><span class="n">horsepower</span> <span class="o">=</span> <span class="p">[</span><span class="mi">400</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">800</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">total_power</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+
+<span class="n">answer</span> <span class="o">=</span> <span class="n">total_power</span><span class="p">(</span><span class="n">horsepower</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="boost-cars">
+<summary><span class="program-heading"><span class="program-title">Boosting a list of cars</span><span class="program-description">Combines a list, a for loop and a function.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original exercise, 30 October. Output: 600, 700, 800.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">boost_cars.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Boosting a list of cars source code"><code class="highlight"><span class="k">def</span><span class="w"> </span><span class="nf">boost</span><span class="p">(</span><span class="n">hp</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">hp</span> <span class="o">+</span> <span class="mi">200</span>
+
+<span class="n">horsepower</span> <span class="o">=</span> <span class="p">[</span><span class="mi">400</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">600</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">hp</span> <span class="ow">in</span> <span class="n">horsepower</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">boost</span><span class="p">(</span><span class="n">hp</span><span class="p">))</span>
+</code></pre></div></div>
+</details>
+</section>
+<section class="group"><h2 id="number-guessing-game">Number-guessing game</h2>
+<details class="program" id="guessing-game">
+<summary><span class="program-heading"><span class="program-title">Original number-guessing game</span><span class="program-description">Generates a random number, gives hints and counts guesses.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Transcribed from a screenshot, 30 October; indentation and the end of the last line restored.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">guessing_game.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Original number-guessing game source code"><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">secret_number</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">attempt</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">guess</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="k">while</span> <span class="n">guess</span> <span class="o">!=</span> <span class="n">secret_number</span><span class="p">:</span>
+    <span class="n">guess</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Please enter a number: "</span><span class="p">)</span>
+    <span class="n">guess</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">guess</span><span class="p">)</span>
+    <span class="n">attempt</span> <span class="o">=</span> <span class="n">attempt</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">guess</span> <span class="o">&gt;</span> <span class="n">secret_number</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Too high!"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">guess</span> <span class="o">&lt;</span> <span class="n">secret_number</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Too Low!"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Correct!"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"You took"</span><span class="p">,</span> <span class="n">attempt</span><span class="p">,</span> <span class="s2">"attempts!"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="guessing-game-final">
+<summary><span class="program-heading"><span class="program-title">Final number-guessing game</span><span class="program-description">Adds three difficulty levels, replay and a best score across games.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Reconstructed from recovered code and recorded working features, 30 October; full original file was not recovered. The core game, replay and score logic were tested with simulated inputs.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">guessing_game_final.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Final number-guessing game source code"><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">best_score</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">replay</span> <span class="o">=</span> <span class="s2">"yes"</span>
+
+<span class="k">while</span> <span class="n">replay</span> <span class="o">==</span> <span class="s2">"yes"</span><span class="p">:</span>
+    <span class="n">difficulty</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Choose Easy, Medium or Hard: "</span><span class="p">)</span>
+    <span class="n">difficulty</span> <span class="o">=</span> <span class="n">difficulty</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">difficulty</span> <span class="o">==</span> <span class="s2">"easy"</span><span class="p">:</span>
+        <span class="n">maximum</span> <span class="o">=</span> <span class="mi">20</span>
+    <span class="k">elif</span> <span class="n">difficulty</span> <span class="o">==</span> <span class="s2">"medium"</span><span class="p">:</span>
+        <span class="n">maximum</span> <span class="o">=</span> <span class="mi">50</span>
+    <span class="k">elif</span> <span class="n">difficulty</span> <span class="o">==</span> <span class="s2">"hard"</span><span class="p">:</span>
+        <span class="n">maximum</span> <span class="o">=</span> <span class="mi">100</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Please choose Easy, Medium or Hard."</span><span class="p">)</span>
+        <span class="k">continue</span>
+
+    <span class="n">secret_number</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">maximum</span><span class="p">)</span>
+    <span class="n">attempt</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">guess</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">while</span> <span class="n">guess</span> <span class="o">!=</span> <span class="n">secret_number</span><span class="p">:</span>
+        <span class="n">guess</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Please enter a number: "</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">guess</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">guess</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Please enter a whole number."</span><span class="p">)</span>
+            <span class="k">continue</span>
+
+        <span class="n">attempt</span> <span class="o">=</span> <span class="n">attempt</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">guess</span> <span class="o">&gt;</span> <span class="n">secret_number</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Too high!"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">guess</span> <span class="o">&lt;</span> <span class="n">secret_number</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Too low!"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Correct!"</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"You took"</span><span class="p">,</span> <span class="n">attempt</span><span class="p">,</span> <span class="s2">"attempts!"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">best_score</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">attempt</span> <span class="o">&lt;</span> <span class="n">best_score</span><span class="p">:</span>
+        <span class="n">best_score</span> <span class="o">=</span> <span class="n">attempt</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Your best score is"</span><span class="p">,</span> <span class="n">best_score</span><span class="p">,</span> <span class="s2">"attempts!"</span><span class="p">)</span>
+
+    <span class="n">replay</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Do you want to play again? "</span><span class="p">)</span>
+    <span class="n">replay</span> <span class="o">=</span> <span class="n">replay</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</code></pre></div></div>
+</details>
+</section>
+<section class="group"><h2 id="led-and-button-projects">LED and button projects</h2>
+<p class="group-desc">The LED used BCM GPIO 17 (physical pin 11) with a resistor. The push button used BCM GPIO 27 (physical pin 13).</p>
+<details class="program" id="led-test">
+<summary><span class="program-heading"><span class="program-title">Green LED test</span><span class="program-description">Turns the green LED on for five seconds, then switches it off.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original hardware test. The LED worked on the Raspberry Pi using BCM GPIO 17 (physical pin 11).</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">led_test.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Green LED test source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">LED</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+
+<span class="n">led</span> <span class="o">=</span> <span class="n">LED</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+<span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="led-blink">
+<summary><span class="program-heading"><span class="program-title">Blinking LED</span><span class="program-description">Flashes the LED five times, with a one-second delay.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered loop from 27 October; imports and the known GPIO 17 setup restored.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">led_blink.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Blinking LED source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">LED</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+
+<span class="n">led</span> <span class="o">=</span> <span class="n">LED</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+    <span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+    <span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+    <span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="led-controller">
+<summary><span class="program-heading"><span class="program-title">LED controller</span><span class="program-description">Uses keyboard choices to turn the LED on, off or flash it.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Restored from a screenshot of the program; the menu options were confirmed in the project. GPIO 17. Comparison operators and quotation marks restored.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">led_controller.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="LED controller source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">LED</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+
+<span class="n">led</span> <span class="o">=</span> <span class="n">LED</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">choice</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Enter 1, 2, 3 or 4: "</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">choice</span> <span class="o">==</span> <span class="s2">"1"</span><span class="p">:</span>
+        <span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Green Light ON!"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">choice</span> <span class="o">==</span> <span class="s2">"2"</span><span class="p">:</span>
+        <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Green Light OFF!"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">choice</span> <span class="o">==</span> <span class="s2">"3"</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+            <span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+            <span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+            <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+            <span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">choice</span> <span class="o">==</span> <span class="s2">"4"</span><span class="p">:</span>
+        <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Goodbye!"</span><span class="p">)</span>
+        <span class="k">break</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="button-test">
+<summary><span class="program-heading"><span class="program-title">Button test</span><span class="program-description">Reads whether the push button is currently pressed.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original GPIO 27 test, 31 October. The button reported False when released and True when pressed.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">button_test.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Button test source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">Button</span>
+
+<span class="n">b</span> <span class="o">=</span> <span class="n">Button</span><span class="p">(</span><span class="mi">27</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Pressed:'</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">is_pressed</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="button-monitor">
+<summary><span class="program-heading"><span class="program-title">Repeated button test</span><span class="program-description">Checks the button once a second, for 15 readings.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered original test, 31 October.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">button_monitor.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Repeated button test source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">Button</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+
+<span class="n">b</span> <span class="o">=</span> <span class="n">Button</span><span class="p">(</span><span class="mi">27</span><span class="p">)</span>
+<span class="p">[(</span><span class="nb">print</span><span class="p">(</span><span class="s1">'Pressed:'</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">is_pressed</span><span class="p">),</span> <span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">15</span><span class="p">)]</span>
+</code></pre></div></div>
+</details>
+</section>
+<section class="group"><h2 id="reaction-time-games">Reaction-time games</h2>
+<p class="group-desc">These programs combine the LED, push button, random delays and time measurement.</p>
+<details class="program" id="reaction-time">
+<summary><span class="program-heading"><span class="program-title">Single-round reaction-time test</span><span class="program-description">Waits a random time, lights the LED and measures how quickly the button is pressed.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered timing logic, 31 October; instruction wording restored. The original hardware test recorded a reaction time of 0.347 seconds.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">reaction_time.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Single-round reaction-time test source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">LED</span><span class="p">,</span> <span class="n">Button</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span><span class="p">,</span> <span class="n">monotonic</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">led</span> <span class="o">=</span> <span class="n">LED</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">button</span> <span class="o">=</span> <span class="n">Button</span><span class="p">(</span><span class="mi">27</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Welcome to the Reaction-Time Game!"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Press the button when the LED lights up."</span><span class="p">)</span>
+
+<span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+<span class="n">button</span><span class="o">.</span><span class="n">wait_for_release</span><span class="p">()</span>
+<span class="n">delay</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">sleep</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>
+<span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span>
+<span class="n">button</span><span class="o">.</span><span class="n">wait_for_press</span><span class="p">()</span>
+<span class="n">reaction_time</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+<span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Your reaction time:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">reaction_time</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"seconds"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="reaction-championship">
+<summary><span class="program-heading"><span class="program-title">Reaction-time championship</span><span class="program-description">Runs five rounds, detects false starts, retries the round and saves the fastest time.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Reconstructed from the confirmed working final features and recovered lines, 31 October. The buzzer is simulated with printed text, not a physical buzzer.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">reaction_championship.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Reaction-time championship source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">LED</span><span class="p">,</span> <span class="n">Button</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span><span class="p">,</span> <span class="n">monotonic</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">led</span> <span class="o">=</span> <span class="n">LED</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">button</span> <span class="o">=</span> <span class="n">Button</span><span class="p">(</span><span class="mi">27</span><span class="p">)</span>
+<span class="n">best_time</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">beep</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"BEEP!"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Welcome to the Reaction-Time Championship!"</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">round_number</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Round"</span><span class="p">,</span> <span class="n">round_number</span><span class="p">)</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+            <span class="n">button</span><span class="o">.</span><span class="n">wait_for_release</span><span class="p">()</span>
+            <span class="n">delay</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+            <span class="n">start_wait</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span>
+            <span class="n">false_start</span> <span class="o">=</span> <span class="kc">False</span>
+
+            <span class="k">while</span> <span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_wait</span> <span class="o">&lt;</span> <span class="n">delay</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">button</span><span class="o">.</span><span class="n">is_pressed</span><span class="p">:</span>
+                    <span class="n">false_start</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">break</span>
+                <span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">false_start</span><span class="p">:</span>
+                <span class="n">beep</span><span class="p">()</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"FALSE START! REDO ROUND!"</span><span class="p">)</span>
+                <span class="n">button</span><span class="o">.</span><span class="n">wait_for_release</span><span class="p">()</span>
+                <span class="k">continue</span>
+
+            <span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span>
+            <span class="n">button</span><span class="o">.</span><span class="n">wait_for_press</span><span class="p">()</span>
+            <span class="n">reaction_time</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+            <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Your time:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">reaction_time</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"seconds"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">best_time</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">reaction_time</span> <span class="o">&lt;</span> <span class="n">best_time</span><span class="p">:</span>
+                <span class="n">best_time</span> <span class="o">=</span> <span class="n">reaction_time</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"NEW BEST TIME!"</span><span class="p">)</span>
+            <span class="k">break</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"GAME OVER!"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Your fastest reaction:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">best_time</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"seconds"</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+</code></pre></div></div>
+</details>
+</section>
+<section class="group"><h2 id="light-sensor-simulations">Light-sensor simulations</h2>
+<p class="group-desc">These exercises used example light values because there was not enough space on the breadboard to connect the sensor. They do not read the ADS7830 ADC.</p>
+<details class="program" id="light-threshold">
+<summary><span class="program-heading"><span class="program-title">Light-level threshold</span><span class="program-description">Classifies a simulated light reading using a threshold of 100.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered exercise, 1 November. The value 75 is simulated, not measured by an ADC.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">light_threshold.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Light-level threshold source code"><code class="highlight"><span class="n">light_level</span> <span class="o">=</span> <span class="mi">75</span>
+<span class="k">if</span> <span class="n">light_level</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"It's dark! Turn on the LED."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"It's bright! Turn off the LED."</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="light-readings">
+<summary><span class="program-heading"><span class="program-title">Multiple light readings</span><span class="program-description">Loops through four simulated readings and classifies each one.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered exercise, 1 November. Output: Dark, Bright, Dark, Bright.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">light_readings.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="Multiple light readings source code"><code class="highlight"><span class="n">light_readings</span> <span class="o">=</span> <span class="p">[</span><span class="mi">75</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">180</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">light_level</span> <span class="ow">in</span> <span class="n">light_readings</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">light_level</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Dark"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Bright"</span><span class="p">)</span>
+</code></pre></div></div>
+</details>
+<details class="program" id="light-led">
+<summary><span class="program-heading"><span class="program-title">LED response to light levels</span><span class="program-description">Uses simulated light readings to decide whether the LED should be on or off.</span></span><span class="summary-meta"><span class="file-type">Python</span><span class="chevron" aria-hidden="true">⌄</span></span></summary>
+<div class="program-body"><p class="evidence"><strong>Project record:</strong> Recovered exercise logic, 1 November; GPIO 17 setup restored to create a standalone program. Expected sequence: On, Off, On, Off. No actual light sensor is read.</p>
+<div class="code-frame"><div class="code-toolbar"><code class="filename">light_led.py</code><span class="toolbar-actions"><button type="button" data-action="copy">Copy code</button><button type="button" data-action="download">Download .py</button></span></div>
+<pre tabindex="0" aria-label="LED response to light levels source code"><code class="highlight"><span class="kn">from</span><span class="w"> </span><span class="nn">gpiozero</span><span class="w"> </span><span class="kn">import</span> <span class="n">LED</span>
+
+<span class="n">led</span> <span class="o">=</span> <span class="n">LED</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">light_readings</span> <span class="o">=</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">200</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">light_level</span> <span class="ow">in</span> <span class="n">light_readings</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">light_level</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+        <span class="n">led</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">led</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+</code></pre></div></div>
+</details>
+</section><footer>Raspberry Pi 5 · Python and electronics bootcamp, October–November 2026.</footer></main><script>
+document.querySelectorAll('button[data-action]').forEach(button=>button.addEventListener('click',async()=>{
+  const section=button.closest('.program');
+  const source=section.querySelector('pre code').textContent;
+  const filename=section.querySelector('.filename').textContent;
+  if(button.dataset.action==='download'){
+    const url=URL.createObjectURL(new Blob([source],{type:'text/x-python;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }else{
+    try{
+      if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(source);
+      else {const t=document.createElement('textarea');t.value=source;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();if(!document.execCommand('copy'))throw Error('Copy unavailable');t.remove();}
+      button.textContent='Copied!';setTimeout(()=>button.textContent='Copy code',1400);
+    }catch(error){button.textContent='Select code to copy';}
+  }
+}));
+document.querySelectorAll('.jump a').forEach(link=>link.addEventListener('click',()=>{const panel=document.querySelector(link.getAttribute('href'));if(panel)panel.open=true;}));
+
+</script></body></html>
